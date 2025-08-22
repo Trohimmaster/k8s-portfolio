@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app-multicontainer
+  labels:
+    app: demo-app-multicontainer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-app-multicontainer
+  template:
+    metadata:
+      labels:
+        app: demo-app-multicontainer
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.25
+          ports:
+            - containerPort: 80
+        - name: log-sidecar
+          image: busybox:1.36
+          command: ["sh", "-c", "tail -n+1 -F /var/log/nginx/access.log"]
+          volumeMounts:
+            - name: nginx-logs
+              mountPath: /var/log/nginx
+      volumes:
+        - name: nginx-logs
+          emptyDir: {}

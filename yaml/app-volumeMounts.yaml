@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app-volumes
+  labels:
+    app: demo-app-volumes
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-app-volumes
+  template:
+    metadata:
+      labels:
+        app: demo-app-volumes
+    spec:
+      volumes:
+        - name: web-content
+          emptyDir: {}
+      containers:
+        - name: app
+          image: nginx:1.25
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: web-content
+              mountPath: /usr/share/nginx/html
